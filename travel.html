@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wanderlust | Travel Planner</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#087f8c;--dark:#12343b;--light:#f2f8f8;--white:#fff}
+body{font-family:Arial,sans-serif;background:var(--light);color:var(--dark)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+.primary{background:var(--primary);color:white}
+.secondary{background:#e0f2f1;color:var(--dark)}
+header{background:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;box-shadow:0 2px 12px #0000000c;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:bold;color:var(--primary)}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav button{background:transparent;color:var(--dark)}
+nav button:hover{background:#e0f2f1}
+.hero{padding:65px 6%;background:linear-gradient(120deg,#d6f5ee,#e4f1ff);text-align:center}
+.hero h1{font-size:clamp(30px,5vw,52px);margin-bottom:15px}
+.hero p{font-size:17px;color:#45636a;margin-bottom:25px}
+.search{display:flex;gap:10px;max-width:650px;margin:auto}
+.search input{flex:1;min-width:0;padding:15px;border:1px solid #c7dddd;border-radius:10px;background:white}
+.categories{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:22px 15px}
+.categories button{background:white;border:1px solid #d4e5e5}
+.categories button.active,.categories button:hover{background:var(--primary);color:white}
+.section{padding:25px 5% 55px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.section-heading h2{font-size:28px}
+#countryCount{color:#587477}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #12343b10;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:190px;object-fit:cover;background:#dcebea;display:block}
+.card-body{padding:17px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{font-size:14px;color:#607579;margin:7px 0}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:15px}
+.price{font-size:19px;font-weight:bold;color:var(--primary)}
+.card-bottom button{font-size:13px;padding:10px}
+.empty{text-align:center;padding:45px;color:#607579;grid-column:1/-1}
+footer{text-align:center;padding:25px;background:var(--dark);color:white}
+.page{display:none;min-height:70vh;padding:35px 5% 60px}
+.page.show{display:block}
+.login-wrap{max-width:430px;margin:45px auto;background:white;padding:30px;border-radius:15px;box-shadow:0 8px 25px #0001}
+.login-wrap h2{margin-bottom:12px}
+.login-wrap p{color:#607579;margin-bottom:22px}
+.field{margin-bottom:17px}
+.field label{display:block;margin-bottom:7px;font-weight:bold}
+.field input,.field select{width:100%;padding:12px;border:1px solid #cbdada;border-radius:8px;background:white}
+.error{color:#c0392b;font-size:14px;margin-bottom:12px}
+.detail-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:start}
+.detail-image{width:100%;height:380px;object-fit:cover;border-radius:15px;background:#dcebea}
+.detail-info{background:white;padding:25px;border-radius:15px}
+.detail-info h1{margin-bottom:10px}
+.detail-info p{line-height:1.7;color:#536c70;margin:12px 0}
+.detail-price{font-size:27px;font-weight:bold;color:var(--primary);margin:18px 0}
+.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.details-grid .field{margin:0}
+.wide{width:100%;margin-top:10px}
+.booking-item{background:white;padding:18px;border-radius:12px;display:flex;justify-content:space-between;gap:15px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.booking-item p{color:#607579;margin-top:7px}
+.booking-actions{display:flex;gap:8px;align-items:center}
+.total{font-size:22px;font-weight:bold;margin:22px 0}
+.notice{padding:13px;border-radius:8px;background:#dff5e8;color:#17643a;margin:15px 0;display:none}
+@media(max-width:750px){
+ .detail-layout{grid-template-columns:1fr}
+ .detail-image{height:260px}
+ .hero{padding:45px 5%}
+ header{position:static}
+}
+@media(max-width:420px){
+ .search{flex-direction:column}
+ .details-grid{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header id="mainHeader" style="display:none">
+  <div class="logo">✈ Wanderlust</div>
+  <nav>
+    <button onclick="showHome()">Home</button>
+    <button onclick="showBookings()">My Bookings (<span id="bookingCount">0</span>)</button>
+    <button onclick="logout()">Logout</button>
+  </nav>
+</header>
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="page show">
+  <div class="login-wrap">
+    <div class="logo" style="margin-bottom:22px">✈ Wanderlust</div>
+    <h2>Start your next adventure</h2>
+    <p>Sign in to discover amazing destinations around the world.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter your password" required>
+      </div>
+      <div id="loginError" class="error"></div>
+      <button class="primary wide" type="submit">Login</button>
+    </form>
+    <p style="margin-top:18px;font-size:13px">
+      Demo: enter any valid email and a password of at least 4 characters.
+    </p>
+  </div>
+</section>
+
+<!-- HOME PAGE -->
+<main id="homePage" style="display:none">
+  <section class="hero">
+    <h1>Explore the World 🌎</h1>
+    <p>Discover beautiful countries, famous landmarks and your next unforgettable journey.</p>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="Search countries or landmarks...">
+      <button class="primary" onclick="searchCountries()">Search</button>
+    </div>
+  </section>
+
+  <div class="categories" id="categories">
+    <button class="active" data-category="All">All Countries</button>
+    <button data-category="Asia">Asia</button>
+    <button data-category="Europe">Europe</button>
+    <button data-category="Africa">Africa</button>
+    <button data-category="North America">North America</button>
+    <button data-category="South America">South America</button>
+    <button data-category="Oceania">Oceania</button>
+  </div>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>Discover Destinations</h2>
+      <span id="countryCount">130 destinations</span>
+    </div>
+    <div id="countryGrid" class="grid"></div>
+  </section>
+</main>
+
+<!-- PACKAGE DETAILS PAGE -->
+<section id="detailsPage" class="page">
+  <button class="secondary" onclick="showHome()">← Back to destinations</button>
+  <div style="height:20px"></div>
+  <div id="detailContent"></div>
+</section>
+
+<!-- BOOKINGS PAGE -->
+<section id="bookingsPage" class="page">
+  <h1>My Travel Bookings</h1>
+  <p style="color:#607579;margin:10px 0 25px">Manage your selected travel packages.</p>
+  <div id="bookingList"></div>
+  <div id="bookingSummary"></div>
+</section>
+
+<footer id="mainFooter" style="display:none">
+  <p>© 2026 Wanderlust Travel Planner | Discover the world, one journey at a time.</p>
+</footer>
+
+<script>
+/*
+  Each country has its own famous landmark.
+  Images are retrieved separately using the Wikimedia Commons API.
+  No image API key is required.
+*/
+
+const countryData = [
+["France","Eiffel Tower","Europe"],
+["Japan","Mount Fuji","Asia"],
+["Italy","Colosseum","Europe"],
+["United States","Statue of Liberty","North America"],
+["United Kingdom","Big Ben","Europe"],
+["India","Taj Mahal","Asia"],
+["Australia","Sydney Opera House","Oceania"],
+["Canada","Banff National Park","North America"],
+["Brazil","Christ the Redeemer","South America"],
+["Egypt","Great Pyramid of Giza","Africa"],
+["Spain","Sagrada Familia","Europe"],
+["Greece","Acropolis of Athens","Europe"],
+["Thailand","Wat Arun","Asia"],
+["Indonesia","Borobudur Temple","Asia"],
+["Singapore","Marina Bay Sands","Asia"],
+["Malaysia","Petronas Twin Towers","Asia"],
+["China","Great Wall of China","Asia"],
+["South Korea","Gyeongbokgung Palace","Asia"],
+["Vietnam","Ha Long Bay","Asia"],
+["Turkey","Hagia Sophia","Asia"],
+["Switzerland","Matterhorn","Europe"],
+["Germany","Brandenburg Gate","Europe"],
+["Netherlands","Amsterdam canals","Europe"],
+["Portugal","Belem Tower","Europe"],
+["Mexico","Chichen Itza","North America"],
+["Argentina","Perito Moreno Glacier","South America"],
+["New Zealand","Milford Sound","Oceania"],
+["South Africa","Table Mountain","Africa"],
+["Morocco","Hassan II Mosque","Africa"],
+["Maldives","Maldives tropical beach","Asia"],
+["Afghanistan","Blue Mosque Mazar-i-Sharif","Asia"],
+["Albania","Berat Castle","Europe"],
+["Algeria","Casbah of Algiers","Africa"],
+["Andorra","Casa de la Vall","Europe"],
+["Angola","Kalandula Falls","Africa"],
+["Antigua and Barbuda","Nelson's Dockyard","North America"],
+["Armenia","Garni Temple","Asia"],
+["Austria","Schonbrunn Palace","Europe"],
+["Azerbaijan","Flame Towers Baku","Asia"],
+["Bahamas","Nassau Paradise Island","North America"],
+["Bahrain","Bahrain World Trade Center","Asia"],
+["Bangladesh","Sundarbans mangrove forest","Asia"],
+["Barbados","Bathsheba Beach","North America"],
+["Belarus","Mir Castle","Europe"],
+["Belgium","Grand Place Brussels","Europe"],
+["Belize","Great Blue Hole","North America"],
+["Benin","Royal Palaces of Abomey","Africa"],
+["Bhutan","Tiger's Nest Monastery","Asia"],
+["Bolivia","Salar de Uyuni","South America"],
+["Bosnia and Herzegovina","Stari Most Mostar","Europe"],
+["Botswana","Okavango Delta","Africa"],
+["Brunei","Sultan Omar Ali Saifuddien Mosque","Asia"],
+["Bulgaria","Rila Monastery","Europe"],
+["Burkina Faso","Grand Mosque of Bobo-Dioulasso","Africa"],
+["Burundi","Lake Tanganyika","Africa"],
+["Cabo Verde","Pico do Fogo","Africa"],
+["Cambodia","Angkor Wat","Asia"],
+["Cameroon","Mount Cameroon","Africa"],
+["Central African Republic","Boali Falls","Africa"],
+["Chad","Lakes of Ounianga","Africa"],
+["Chile","Torres del Paine","South America"],
+["Colombia","Cartagena Old Town","South America"],
+["Comoros","Mount Karthala","Africa"],
+["Costa Rica","Arenal Volcano","North America"],
+["Croatia","Dubrovnik Old Town","Europe"],
+["Cuba","Old Havana","North America"],
+["Cyprus","Petra tou Romiou","Europe"],
+["Czechia","Prague Castle","Europe"],
+["Democratic Republic of the Congo","Virunga National Park","Africa"],
+["Denmark","Nyhavn Copenhagen","Europe"],
+["Djibouti","Lake Assal","Africa"],
+["Dominica","Boiling Lake","North America"],
+["Dominican Republic","Punta Cana Beach","North America"],
+["Ecuador","Galapagos Islands","South America"],
+["El Salvador","Santa Ana Volcano","North America"],
+["Equatorial Guinea","Malabo Cathedral","Africa"],
+["Eritrea","Asmara Art Deco Architecture","Africa"],
+["Estonia","Tallinn Old Town","Europe"],
+["Eswatini","Sibebe Rock","Africa"],
+["Ethiopia","Lalibela Rock-Hewn Churches","Africa"],
+["Fiji","Fiji Islands Coral Reef","Oceania"],
+["Finland","Helsinki Cathedral","Europe"],
+["Gabon","Loango National Park","Africa"],
+["Gambia","Kunta Kinteh Island","Africa"],
+["Georgia","Gergeti Trinity Church","Asia"],
+["Ghana","Cape Coast Castle","Africa"],
+["Grenada","Grand Anse Beach","North America"],
+["Guatemala","Tikal Mayan Ruins","North America"],
+["Guinea","Mount Nimba","Africa"],
+["Guinea-Bissau","Bijagos Archipelago","Africa"],
+["Guyana","Kaieteur Falls","South America"],
+["Haiti","Citadelle Laferriere","North America"],
+["Honduras","Copan Mayan Ruins","North America"],
+["Hungary","Hungarian Parliament Building","Europe"],
+["Iceland","Skogafoss Waterfall","Europe"],
+["Iran","Persepolis","Asia"],
+["Iraq","Ziggurat of Ur","Asia"],
+["Ireland","Cliffs of Moher","Europe"],
+["Israel","Old City Jerusalem","Asia"],
+["Jamaica","Dunn's River Falls","North America"],
+["Jordan","Petra Treasury","Asia"],
+["Kazakhstan","Bayterek Tower","Asia"],
+["Kenya","Mount Kilimanjaro view Amboseli","Africa"],
+["Kiribati","Kiribati tropical lagoon","Oceania"],
+["Kuwait","Kuwait Towers","Asia"],
+["Kyrgyzstan","Issyk-Kul Lake","Asia"],
+["Laos","Pha That Luang","Asia"],
+["Latvia","Riga Old Town","Europe"],
+["Lebanon","Baalbek Roman Ruins","Asia"],
+["Lesotho","Maletsunyane Falls","Africa"],
+["Liberia","Providence Island Monrovia","Africa"],
+["Libya","Leptis Magna","Africa"],
+["Liechtenstein","Vaduz Castle","Europe"],
+["Lithuania","Trakai Island Castle","Europe"],
+["Luxembourg","Luxembourg Old Town","Europe"],
+["Madagascar","Avenue of the Baobabs","Africa"],
+["Malawi","Lake Malawi","Africa"],
+["Mali","Great Mosque of Djenne","Africa"],
+["Malta","Valletta Grand Harbour","Europe"],
+["Marshall Islands","Majuro Atoll","Oceania"],
+["Mauritania","Chinguetti Ancient City","Africa"],
+["Mauritius","Le Morne Brabant","Africa"],
+["Micronesia","Nan Madol Ruins","Oceania"],
+["Moldova","Cricova Wine Cellars","Europe"],
+["Monaco","Monte Carlo Casino","Europe"],
+["Mongolia","Genghis Khan Equestrian Statue","Asia"],
+["Montenegro","Bay of Kotor","Europe"],
+["Mozambique","Bazaruto Archipelago","Africa"],
+["Myanmar","Bagan Temples","Asia"],
+["Namibia","Sossusvlei Dunes","Africa"],
+["Nauru","Anibare Bay","Oceania"],
+["Nepal","Mount Everest","Asia"],
+["Nicaragua","Ometepe Island","North America"],
+["Niger","Agadez Mosque","Africa"],
+["Nigeria","Zuma Rock","Africa"],
+["North Korea","Juche Tower","Asia"],
+["North Macedonia","Lake Ohrid","Europe"],
+["Norway","Geirangerfjord","Europe"],
+["Oman","Sultan Qaboos Grand Mosque","Asia"],
+["Pakistan","Badshahi Mosque","Asia"]
+];
+
+const countries = countryData.map((item,index)=>({
+  id:index,
+  name:item[0],
+  landmark:item[1],
+  region:item[2],
+  price:Math.round(650+(index*137)%2850),
+  duration:4+(index%6),
+  rating:(4.1+(index%9)/10).toFixed(1)
+}));
+
+let currentUser="";
+let activeCountry=null;
+let activeCategory="All";
+let bookings=[];
+
+/* Wikimedia image cache: each landmark has its own query and cached result. */
+const imageCache=new Map();
+const usedImageUrls=new Set();
+
+function fallbackImage(country){
+  return "https://loremflickr.com/900/600/"+encodeURIComponent(country.landmark)+","+encodeURIComponent(country.name)+"?lock="+country.id;
+}
+
+async function getLandmarkImage(country){
+  if(imageCache.has(country.id)) return imageCache.get(country.id);
+
+  const promise=(async()=>{
+    try{
+      const query=country.landmark+" "+country.name;
+      const apiUrl="https://commons.wikimedia.org/w/api.php?"+
+        new URLSearchParams({
+          action:"query",
+          generator:"search",
+          gsrsearch:query,
+          gsrnamespace:"6",
+          gsrlimit:"10",
+          prop:"imageinfo",
+          iiprop:"url",
+          iiurlwidth:"900",
+          format:"json",
+          origin:"*"
+        }).toString();
+
+      const response=await fetch(apiUrl);
+      if(!response.ok) throw new Error("Image search failed");
+
+      const data=await response.json();
+      const pages=Object.values(data.query?.pages||{});
+
+      const relevant=pages
+        .filter(page=>page.imageinfo?.[0]?.thumburl)
+        .map(page=>({
+          title:(page.title||"").toLowerCase(),
+          url:page.imageinfo[0].thumburl
+        }))
+        .sort((a,b)=>{
+          const aScore=(a.title.includes(country.name.toLowerCase())?3:0)+
+            country.landmark.toLowerCase().split(" ").filter(w=>w.length>3&&a.title.includes(w)).length;
+          const bScore=(b.title.includes(country.name.toLowerCase())?3:0)+
+            country.landmark.toLowerCase().split(" ").filter(w=>w.length>3&&b.title.includes(w)).length;
+          return bScore-aScore;
+        });
+
+      const selected=relevant.find(item=>!usedImageUrls.has(item.url))||relevant[0];
+
+      if(selected){
+        usedImageUrls.add(selected.url);
+        return selected.url;
+      }
+    }catch(error){
+      console.warn("Could not load Wikimedia image for",country.name,error);
+    }
+    return fallbackImage(country);
+  })();
+
+  imageCache.set(country.id,promise);
+  return promise;
+}
+
+/* Update a single image without changing the other country images. */
+function loadCountryImage(img,country){
+  if(img.dataset.loaded==="true"||img.dataset.loading==="true") return;
+  img.dataset.loading="true";
+
+  getLandmarkImage(country).then(url=>{
+    img.onload=()=>{
+      img.dataset.loaded="true";
+      img.dataset.loading="false";
+    };
+    img.onerror=()=>{
+      img.dataset.loading="false";
+      img.onerror=null;
+      img.src=fallbackImage(country);
+    };
+    img.src=url;
+  });
+}
+
+/* Lazy-load images only when cards are close to the screen. */
+const imageObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const img=entry.target;
+      const country=countries[Number(img.dataset.countryId)];
+      if(country) loadCountryImage(img,country);
+      imageObserver.unobserve(img);
+    }
+  });
+},{rootMargin:"250px"});
+
+function showPage(pageId){
+  document.querySelectorAll(".page").forEach(page=>page.classList.remove("show"));
+  document.getElementById("homePage").style.display="none";
+  document.getElementById("mainHeader").style.display="none";
+  document.getElementById("mainFooter").style.display="none";
+
+  if(pageId==="homePage"){
+    document.getElementById("homePage").style.display="block";
+    document.getElementById("mainHeader").style.display="flex";
+    document.getElementById("mainFooter").style.display="block";
+  }else{
+    document.getElementById(pageId).classList.add("show");
+    document.getElementById("mainHeader").style.display="flex";
+  }
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(event){
+  event.preventDefault();
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  const error=document.getElementById("loginError");
+
+  if(!email||password.length<4){
+    error.textContent="Enter a valid email and a password with at least 4 characters.";
+    return;
+  }
+
+  currentUser=email;
+  error.textContent="";
+  showPage("homePage");
+  renderCountries();
+});
+
+function logout(){
+  currentUser="";
+  activeCountry=null;
+  document.getElementById("loginForm").reset();
+  showPage("loginPage");
+}
+
+function showHome(){
+  showPage("homePage");
+  renderCountries();
+}
+
+function renderCountries(){
+  const grid=document.getElementById("countryGrid");
+  const query=document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered=countries.filter(country=>{
+    const matchesQuery=country.name.toLowerCase().includes(query)||
+      country.landmark.toLowerCase().includes(query);
+    const matchesCategory=activeCategory==="All"||country.region===activeCategory;
+    return matchesQuery&&matchesCategory;
+  });
+
+  document.getElementById("countryCount").textContent=
+    filtered.length+" destination"+(filtered.length===1?"":"s");
+
+  grid.innerHTML="";
+
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty">No countries found. Try another search.</div>';
+    return;
+  }
+
+  filtered.forEach(country=>{
+    const card=document.createElement("article");
+    card.className="card";
+
+    const img=document.createElement("img");
+    img.alt=country.landmark+" in "+country.name;
+    img.loading="lazy";
+    img.dataset.countryId=country.id;
+    img.src="https://placehold.co/700x450/e0f2f1/12343b?text="+encodeURIComponent(country.landmark);
+
+    const body=document.createElement("div");
+    body.className="card-body";
+    body.innerHTML=`
+      <h3>${escapeHTML(country.name)}</h3>
+      <p>📍 ${escapeHTML(country.landmark)}</p>
+      <p>🌍 ${escapeHTML(country.region)} · ${country.duration} days</p>
+      <div class="card-bottom">
+        <span class="price">$${country.price}</span>
+        <button class="primary">View Package Details</button>
+      </div>`;
+
+    body.querySelector("button").addEventListener("click",()=>showDetails(country.id));
+    card.appendChild(img);
+    card.appendChild(body);
+    grid.appendChild(card);
+    imageObserver.observe(img);
+  });
+}
+
+function searchCountries(){renderCountries()}
+
+document.getElementById("searchInput").addEventListener("input",renderCountries);
+
+document.getElementById("categories").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-category]");
+  if(!button)return;
+
+  activeCategory=button.dataset.category;
+  document.querySelectorAll("#categories button").forEach(item=>{
+    item.classList.toggle("active",item===button);
+  });
+  renderCountries();
+});
+
+function showDetails(countryId){
+  const country=countries.find(item=>item.id===countryId);
+  if(!country)return;
+
+  activeCountry=country;
+  showPage("detailsPage");
+
+  document.getElementById("detailContent").innerHTML=`
+    <div class="detail-layout">
+      <div>
+        <img id="detailImage" class="detail-image"
+          src="https://placehold.co/900x650/e0f2f1/12343b?text=${encodeURIComponent(country.landmark)}"
+          alt="${escapeHTML(country.landmark)} in ${escapeHTML(country.name)}">
+      </div>
+      <div class="detail-info">
+        <h1>${escapeHTML(country.name)}</h1>
+        <p>📍 Famous landmark: <strong>${escapeHTML(country.landmark)}</strong></p>
+        <p>🌍 Region: ${escapeHTML(country.region)}</p>
+        <p>⭐ Guest rating: ${country.rating}/5</p>
+        <p>🗓️ Suggested duration: ${country.duration} days</p>
+        <p>Discover local culture, iconic sights, delicious food and unforgettable experiences.</p>
+        <div class="detail-price">$${country.price} <span style="font-size:14px;font-weight:normal;color:#607579">/ person</span></div>
+
+        <div class="details-grid">
+          <div class="field">
+            <label for="travelClass">Travel class</label>
+            <select id="travelClass">
+              <option value="Standard">Standard</option>
+              <option value="Premium">Premium (+$250)</option>
+              <option value="Luxury">Luxury (+$600)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="travellers">Travellers</label>
+            <select id="travellers">
+              <option value="1">1 traveller</option>
+              <option value="2">2 travellers</option>
+              <option value="3">3 travellers</option>
+              <option value="4">4 travellers</option>
+              <option value="5">5 travellers</option>
+              <option value="6">6 travellers</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label for="travelDate">Travel date</label>
+            <input type="date" id="travelDate" min="${new Date().toISOString().split("T")[0]}">
+          </div>
+        </div>
+        <button class="primary wide" onclick="addBooking()">Add Package to My Bookings</button>
+        <button class="secondary wide" onclick="showBookings()">View My Bookings</button>
+      </div>
+    </div>`;
+
+  const detailImg=document.getElementById("detailImage");
+  getLandmarkImage(country).then(url=>{
+    if(activeCountry?.id===country.id&&detailImg.isConnected){
+      detailImg.onerror=()=>{detailImg.onerror=null;detailImg.src=fallbackImage(country)};
+      detailImg.src=url;
+    }
+  });
+}
+
+function addBooking(){
+  if(!activeCountry)return;
+
+  const country=activeCountry;
+  const travelClass=document.getElementById("travelClass").value;
+  const travellers=Number(document.getElementById("travellers").value);
+  const travelDate=document.getElementById("travelDate").value;
+
+  if(!travelDate){
+    alert("Please select your travel date.");
+    return;
+  }
+
+  const extra=travelClass==="Premium"?250:travelClass==="Luxury"?600:0;
+  const unitPrice=country.price+extra;
+
+  bookings.push({
+    id:Date.now()+Math.random(),
+    countryId:country.id,
+    name:country.name,
+    landmark:country.landmark,
+    travelClass,
+    travellers,
+    travelDate,
+    unitPrice,
+    total:unitPrice*travellers
+  });
+
+  updateBookingCount();
+  alert(country.name+" package added to your bookings!");
+  showBookings();
+}
+
+function updateBookingCount(){
+  document.getElementById("bookingCount").textContent=bookings.length;
+}
+
+function showBookings(){
+  showPage("bookingsPage");
+  renderBookings();
+}
+
+function renderBookings(){
+  const list=document.getElementById("bookingList");
+  const summary=document.getElementById("bookingSummary");
+
+  if(bookings.length===0){
+    list.innerHTML='<div class="empty">Your booking cart is empty. Explore destinations and add a package!</div>';
+    summary.innerHTML='<button class="primary" onclick="showHome()">Explore Countries</button>';
+    return;
+  }
+
+  list.innerHTML=bookings.map(booking=>`
+    <div class="booking-item">
+      <div>
+        <h3>${escapeHTML(booking.name)}</h3>
+        <p>📍 ${escapeHTML(booking.landmark)}</p>
+        <p>${escapeHTML(booking.travelClass)} class · ${booking.travellers} traveller(s)</p>
+        <p>Travel date: ${escapeHTML(booking.travelDate)}</p>
+        <p>Price per person: $${booking.unitPrice}</p>
+      </div>
+      <div class="booking-actions">
+        <strong class="price">$${booking.total}</strong>
+        <button class="secondary" onclick="removeBooking('${booking.id}')">Remove</button>
+      </div>
+    </div>`).join("");
+
+  const total=bookings.reduce((sum,booking)=>sum+booking.total,0);
+
+  summary.innerHTML=`
+    <div class="total">Total: $${total.toLocaleString()}</div>
+    <button class="primary" onclick="checkout()">Proceed to Checkout</button>
+    <button class="secondary" onclick="showHome()" style="margin-left:8px">Add More Packages</button>`;
+}
+
+function removeBooking(id){
+  bookings=bookings.filter(booking=>String(booking.id)!==String(id));
+  updateBookingCount();
+  renderBookings();
+}
+
+function checkout(){
+  if(!bookings.length){
+    alert("Please add a travel package first.");
+    return;
+  }
+
+  const total=bookings.reduce((sum,booking)=>sum+booking.total,0);
+  alert("Checkout successful! Your selected packages total $"+
+    total.toLocaleString()+". This demo does not process real payments.");
+
+  bookings=[];
+  updateBookingCount();
+  showHome();
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+</script>
+</body>
+</html>
